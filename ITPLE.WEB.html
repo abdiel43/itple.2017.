@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ITPLE - Instituto de Tecnología y Educación</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #5d9cec;
+            --secondary-color: #FF7043;
+            --background-dark: #121212;
+            --card-dark: #1e1e1e;
+            --text-dark: #ffffff;
+            --text-muted: #aaaaaa;
+            --border-radius-lg: 15px;
+            --shadow-deep: 0 8px 25px rgba(0, 0, 0, 0.6);
+            --header-height: 70px;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-dark);
+            color: var(--text-dark);
+        }
+
+        /* --- SISTEMA DE NAVEGACIÓN SINGLE PAGE --- */
+        .page-content {
+            display: none; 
+            padding-top: var(--header-height);
+            min-height: calc(100vh - var(--header-height));
+            align-items: center;
+            justify-content: flex-start;
+            flex-direction: column;
+            text-align: center;
+            box-sizing: border-box;
+            padding-bottom: 40px; 
+        }
+        
+        .page-content.active {
+            display: flex;
+        }
+        
+        /* --- HEADER --- */
+        header {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background-color: var(--card-dark);
+            box-shadow: var(--shadow-deep);
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: var(--header-height);
+            box-sizing: border-box;
+        }
+
+        .logo h1 { margin: 0; font-size: 1.8em; color: var(--primary-color); font-weight: 800; }
+        nav a { color: var(--text-dark); text-decoration: none; font-weight: 600; margin-left: 30px; transition: color 0.3s; padding-bottom: 5px; border-bottom: 2px solid transparent; }
+        nav a:hover, nav a.active { color: var(--primary-color); border-bottom: 2px solid var(--secondary-color); }
+        .btn-access { background-color: var(--secondary-color); color: var(--background-dark); padding: 10px 20px; border-radius: var(--border-radius-lg); font-weight: 700; transition: transform 0.2s, background-color 0.3s; border-bottom: none !important;}
+        .btn-access:hover { background-color: #e55c32; transform: translateY(-2px); }
+
+        /* --- SECCIONES GENERALES --- */
+        h2.section-title { font-size: 2.5em; font-weight: 700; color: var(--secondary-color); margin-bottom: 50px; position: relative; width: 100%; padding-top: 40px;}
+        h2.section-title::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 80px; height: 4px; background-color: var(--primary-color); border-radius: 2px; }
+        .page-container { max-width: 1200px; width: 100%; padding: 0 5%; box-sizing: border-box; }
+        
+        /* --- ESTILOS DE TABLA DE HORARIOS --- */
+        .schedule-box {
+            background: var(--card-dark);
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            width: 100%;
+            overflow-x: auto;
+            box-shadow: var(--shadow-deep);
+            border: 1px solid #333;
+            margin-bottom: 30px;
+        }
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            color: white;
+            text-align: left;
+        }
+        .schedule-table th, .schedule-table td {
+            border: 1px solid #444;
+            padding: 15px;
+        }
+        .schedule-table th {
+            background-color: var(--primary-color);
+            color: #121212;
+            font-weight: 800;
+            text-align: center;
+        }
+        .schedule-table td:nth-child(n+3) {
+            text-align: center;
+        }
+        .day-header {
+            background-color: #333;
+            font-weight: bold;
+            color: var(--secondary-color);
+            text-transform: uppercase;
+        }
+
+        /* --- HERO (INICIO) --- */
+        #page-inicio {
+            min-height: 100vh;
+            padding-top: 0;
+            justify-content: center;
+            background: linear-gradient(rgba(18, 18, 18, 0.8), rgba(18, 18, 18, 0.9)), url('https://picsum.photos/1920/1080?random=1') no-repeat center center/cover;
+            border-bottom: 5px solid var(--primary-color);
+        }
+        .hero-content h2 { font-size: 3.5em; font-weight: 800; margin-bottom: 10px; color: var(--text-dark); text-shadow: 0 0 10px rgba(0,0,0,0.8); }
+        .hero-content p { font-size: 1.5em; color: var(--text-muted); max-width: 800px; margin: 0 auto 40px; }
+        .btn-cta { background-color: var(--primary-color); color: var(--background-dark); padding: 15px 35px; border-radius: var(--border-radius-lg); text-decoration: none; font-weight: 700; font-size: 1.1em; transition: background-color 0.3s, transform 0.2s; border: none; cursor: pointer; display: inline-block;}
+        .btn-cta:hover { background-color: #4886e0; transform: scale(1.05); }
+
+        /* --- TARJETAS MATERIAS --- */
+        .cards-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; margin-top: 40px; }
+        .card { background: var(--card-dark); padding: 30px; border-radius: var(--border-radius-lg); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4); text-align: left; transition: transform 0.3s, box-shadow 0.3s; border-bottom: 5px solid var(--secondary-color); cursor: pointer; }
+        .card:hover { transform: translateY(-10px); box-shadow: var(--shadow-deep); border-color: var(--primary-color); }
+        .card i { font-size: 2.5em; color: var(--primary-color); margin-bottom: 15px; display: block; }
+        .card h3 { margin-top: 0; color: var(--primary-color); }
+
+        /* --- MODAL MENSAJE --- */
+        #nice-message-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--card-dark);
+            border: 2px solid var(--primary-color);
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            z-index: 2001;
+            box-shadow: 0 0 40px rgba(0,0,0,0.9);
+            text-align: center;
+            max-width: 400px;
+            width: 85%;
+        }
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+        }
+
+        /* --- ADMISIONES --- */
+        #page-admisiones form { max-width: 600px; margin: 0 auto; text-align: left; width: 100%; }
+        #page-admisiones input, #page-admisiones textarea, #page-admisiones select { width: 100%; padding: 15px; margin-bottom: 20px; border: 1px solid #333; border-radius: 8px; background-color: #2a2a2a; color: var(--text-dark); box-sizing: border-box; font-family: 'Poppins', sans-serif; font-size: 1em; }
+
+        /* --- FOOTER --- */
+        footer { background-color: var(--card-dark); padding: 40px 5%; border-top: 2px solid var(--secondary-color); text-align: center; width: 100%; box-sizing: border-box; margin-top: auto; }
+        .footer-content { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 30px; text-align: left; max-width: 1200px; margin: 0 auto; }
+        .footer-content h4 { color: var(--primary-color); font-size: 1.2em; margin-bottom: 15px; }
+        .social-links { display: flex; gap: 20px; align-items: center; }
+        .social-links a { font-size: 1.8em; color: var(--text-muted); transition: color 0.3s, transform 0.3s; }
+        .social-links a:hover { color: var(--primary-color); transform: translateY(-3px); }
+
+        @media (max-width: 900px) {
+            .nav-links { display: none; flex-direction: column; position: absolute; top: var(--header-height); left: 0; width: 100%; background-color: var(--card-dark); padding: 20px 0; }
+            .nav-links.open { display: flex; }
+            .menu-toggle { display: block; font-size: 2em; background: none; border: none; color: var(--text-dark); cursor: pointer; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <h1>
+   <h1>
+  <img 
+    src="/imagenes/insignia itple.jpeg"
+    width="55"
+    height="50"
+    style="border-radius:23%; object-fit:cover; vertical-align:middle;"
+  >
+  ITPLE-2017
+</h1>
+        </div>
+        <nav class="nav-links">
+            <a href="#page-inicio">Inicio</a>
+            <a href="#page-programas">Materias</a>
+            <a href="#page-plan-estudio">Plan de Estudio</a>
+            <a href="#page-horarios">Horario de Clases</a> 
+            <a href="#page-nosotros">Nosotros</a>
+            <a href="#page-admisiones">Admisiones</a>
+            <a href="#" class="btn-access">2026</a>
+        </nav>
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+    </header>
+
+    <!-- Overlay y Modal para mensajes -->
+    <div id="modal-overlay" onclick="closeModal()"></div>
+    <div id="nice-message-modal">
+        <i class="fas fa-star" style="color: var(--secondary-color); font-size: 3em; margin-bottom: 15px;"></i>
+        <h3 id="modal-title" style="color: var(--primary-color);"></h3>
+        <p id="modal-text"></p>
+        <button class="btn-cta" onclick="closeModal()" style="margin-top: 20px; padding: 10px 25px;">¡Entendido!</button>
+    </div>
+
+    <section id="page-inicio" class="page-content active">
+        <div class="hero-content">
+            <h2>Transforma tu futuro hoy</h2>
+            <p>Educación flexible y de calidad para jóvenes y adultos.</p>
+            <a href="#page-admisiones" class="btn-cta" onclick="navigate(event, 'page-admisiones')">¡Inscríbete Hoy!</a>
+        </div>
+    </section>
+
+    <!-- MATERIAS: Con el nuevo diseño y mensajes -->
+    <section id="page-programas" class="page-content">
+        <div class="page-container">
+            <h2 class="section-title">NUESTRAS MATERIAS</h2>
+            <p style="text-align: left; font-style: italic; color: var(--text-muted); margin-bottom: 20px;">
+                "Nunca es tarde para aprender y crecer."
+            </p>
+            
+            <h3 style="color: var(--primary-color); text-align: left; margin-top: 30px;">Educación Premedia</h3>
+            <div class="cards-container">
+                <div class="card" onclick="showNiceMessage('7° Grado', '¡Bienvenido al inicio de tu meta! 7° grado es el primer paso.')">
+                    <i class="fas fa-book-open"></i>
+                    <h3>7° Grado</h3>
+                    <p>Fundamentos básicos para jóvenes y adultos.</p>
+                </div>
+                <div class="card" onclick="showNiceMessage('8° Grado', '¡Vas por la mitad! Sigue con esa misma energía en 8° grado.')">
+                    <i class="fas fa-pen-fancy"></i>
+                    <h3>8° Grado</h3>
+                    <p>Consolidación de conocimientos intermedios.</p>
+                </div>
+                <div class="card" onclick="showNiceMessage('9° Grado', '¡Casi llegas a la meta de Premedia! 9° grado te prepara para el Bachillerato.')">
+                    <i class="fas fa-award"></i>
+                    <h3>9° Grado</h3>
+                    <p>Culminación del ciclo básico general.</p>
+                </div>
+            </div>
+
+            <h3 style="color: var(--primary-color); text-align: left; margin-top: 50px;">Nuestros Bachilleratos</h3>
+            <div class="cards-container">
+                <div class="card" onclick="showNiceMessage('Informática', '¡El futuro es digital! Prepárate para dominar la tecnología.')">
+                    <i class="fas fa-laptop-code"></i>
+                    <h3>Informática</h3>
+                    <p>Sistemas, programación y redes tecnológicas.</p>
+                </div>
+                <div class="card" onclick="showNiceMessage('Ciencias', '¡Explora el mundo! La ciencia abre puertas a la innovación.')">
+                    <i class="fas fa-flask"></i>
+                    <h3>Ciencias</h3>
+                    <p>Preparación científica de alto nivel.</p>
+                </div>
+                <div class="card" onclick="showNiceMessage('Comercio', '¡Lidera negocios! Aprende a gestionar el mercado actual.')">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Comercio</h3>
+                    <p>Gestión y administración de negocios.</p>
+                </div>
+                <div class="card" onclick="showNiceMessage('Humanidades', '¡Entiende la sociedad! El pensamiento crítico es tu mejor herramienta.')">
+                    <i class="fas fa-users"></i>
+                    <h3>Humanidades</h3>
+                    <p>Enfoque social y cultural profundo.</p>
+                </div>
+                <div class="card" onclick="showNiceMessage('Turismo', '¡Panamá te necesita! Conecta con el mundo a través del turismo.')">
+                    <i class="fas fa-plane-departure"></i>
+                    <h3>Turismo</h3>
+                    <p>Gestión de servicios y destinos turísticos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+   <!-- NUEVA SECCIÓN DE PLAN DE ESTUDIO -->
+    <section id="page-plan-estudio" class="page-content">
+        <div class="page-container">
+            <h2 class="section-title">Nuestros Planes de Estudio</h2>
+
+            <!-- BÁSICA GENERAL -->
+            <div class="schedule-box">
+                <h3 style="color: var(--primary-color); margin-bottom: 10px; text-align: left;">BÁSICA GENERAL JÓVENES Y ADULTOS</h3>
+                <p style="text-align: left; color: var(--text-muted); font-size: 0.9em; margin-bottom: 15px;">*Tecnologías: dos (2) asignatura por grado, dos (2) horas cada una, las cuales puede ser Familia y Desarrollo Comunitario, Artesanía Madera, Electricidad, Dibujo Técnico Relacionado, Metales e Informática.</p>
+                <table class="schedule-table">
+                    <thead>
+                        <tr><th style="width: 50px;">#</th><th style="text-align: left;">ASIGNATURAS</th><th>7°</th><th>8°</th><th>9°</th><th>OBSERVACIONES</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td style="text-align: left;">Español</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>2</td><td style="text-align: left;">Historia</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>3</td><td style="text-align: left;">Geografía</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>4</td><td style="text-align: left;">Cívica</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>5</td><td style="text-align: left;">Inglés</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>6</td><td style="text-align: left;">Valores y Relaciones Humanas</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>7</td><td style="text-align: left;">Relaciones Laborales</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>8</td><td style="text-align: left;">Orientación y Recursos Nemotécnicos</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>9</td><td style="text-align: left;">Expresiones Artísticas</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>10</td><td style="text-align: left;">Música</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>11</td><td style="text-align: left;">Bellas Artes</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>12</td><td style="text-align: left;">Matemática</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>13</td><td style="text-align: left;">Ciencias Naturales</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>14</td><td style="text-align: left;">Educación Física</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>15</td><td style="text-align: left;">Tecnología 2</td><td></td><td></td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- INFORMATICA -->
+            <div class="schedule-box">
+                <h3 style="color: var(--primary-color); margin-bottom: 10px; text-align: left;">BACHILLERATO EN INDUSTRIAL EN INFORMÁTICA</h3>
+                <table class="schedule-table">
+                    <thead>
+                        <tr><th style="width: 50px;">#</th><th style="text-align: left;">ASIGNATURAS</th><th>10°</th><th>11°</th><th>12°</th><th>OBSERVACIONES</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td style="text-align: left;">Español</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>2</td><td style="text-align: left;">Inglés</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>3</td><td style="text-align: left;">Geografía de Panamá</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>4</td><td style="text-align: left;">Historia</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>5</td><td style="text-align: left;">Ética y Valores</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>6</td><td style="text-align: left;">Bellas Artes</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>7</td><td style="text-align: left;">Historia de las Relaciones de Pmá y los E.U. de América</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>8</td><td style="text-align: left;">Cívica</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>9</td><td style="text-align: left;">Lógica</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>10</td><td style="text-align: left;">Filosofía</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>11</td><td style="text-align: left;">Matemáticas</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>12</td><td style="text-align: left;">Ciencias Integradas</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>13</td><td style="text-align: left;">Química</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>14</td><td style="text-align: left;">Física</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>15</td><td style="text-align: left;">Educación Física</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>16</td><td style="text-align: left;">Tecnología de la Información</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>17</td><td style="text-align: left;">Conf. y Adm. De Sistemas Operativos</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>18</td><td style="text-align: left;">Desarrollo Lógico y Programación</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>19</td><td style="text-align: left;">Arquitectura de Computadoras</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>20</td><td style="text-align: left;">Programación</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>21</td><td style="text-align: left;">Multimedia y Desarrollo Web</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>22</td><td style="text-align: left;">Redes de Computadoras</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>23</td><td style="text-align: left;">Taller de Sistemas Robóticos</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>24</td><td style="text-align: left;">Aplicaciones con Base de Datos</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>25</td><td style="text-align: left;">Gestión Empresarial</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>26</td><td style="text-align: left;">Práctica Profesional</td><td>X</td><td>X</td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- TURISMO -->
+            <div class="schedule-box">
+                <h3 style="color: var(--primary-color); margin-bottom: 10px; text-align: left;">BACHILLERATO EN TURISMO</h3>
+                <table class="schedule-table">
+                    <thead>
+                        <tr><th style="width: 50px;">#</th><th style="text-align: left;">ASIGNATURAS</th><th>10°</th><th>11°</th><th>12°</th><th>OBSERVACIONES</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td style="text-align: left;">Español</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>2</td><td style="text-align: left;">Inglés</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>3</td><td style="text-align: left;">Francés</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>4</td><td style="text-align: left;">Geografía de Panamá</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>5</td><td style="text-align: left;">Geografía Turística de Panamá</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>6</td><td style="text-align: left;">Geografía Turística del Mundo</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>7</td><td style="text-align: left;">Historia de Panamá</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>8</td><td style="text-align: left;">Historia de Relaciones de Pmá y E.U. de América</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>9</td><td style="text-align: left;">Cívica</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>10</td><td style="text-align: left;">Ética, Moral Valores y Relaciones Humanas</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>11</td><td style="text-align: left;">Bellas Artes</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>12</td><td style="text-align: left;">Matemática</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>13</td><td style="text-align: left;">Educación Física y Salud Integral</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>14</td><td style="text-align: left;">Tecnología de la Información</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>15</td><td style="text-align: left;">Tecnología Comercial</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>16</td><td style="text-align: left;">Contabilidad</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>17</td><td style="text-align: left;">Turismo</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>18</td><td style="text-align: left;">Turismo Sostenible</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>19</td><td style="text-align: left;">Gestión Empresarial Turística</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>20</td><td style="text-align: left;">Servicios Turísticos I y II</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>21</td><td style="text-align: left;">Mercadotecnia y Publicidad</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>22</td><td style="text-align: left;">Ofimática</td><td>X</td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>23</td><td style="text-align: left;">Elaboración de Proyectos Turísticos</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>24</td><td style="text-align: left;">Práctica Profesional</td><td>X</td><td>X</td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CIENCIAS -->
+            <div class="schedule-box">
+                <h3 style="color: var(--primary-color); margin-bottom: 10px; text-align: left;">BACHILLERATO EN CIENCIAS</h3>
+                <table class="schedule-table">
+                    <thead>
+                        <tr><th style="width: 50px;">#</th><th style="text-align: left;">ASIGNATURAS</th><th>10°</th><th>11°</th><th>12°</th><th>OBSERVACIONES</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td style="text-align: left;">Español</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>2</td><td style="text-align: left;">Inglés</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>3</td><td style="text-align: left;">Geografía Física</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>4</td><td style="text-align: left;">Historia Moderna y Contemporánea</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>5</td><td style="text-align: left;">Geografía Humana, Económica y Política</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>6</td><td style="text-align: left;">Historia de Panamá</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>7</td><td style="text-align: left;">Geografía de Panamá</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>8</td><td style="text-align: left;">Cívica</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>9</td><td style="text-align: left;">Historia de las Relaciones de Pmá y E.U. de América</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>10</td><td style="text-align: left;">Lógica</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>11</td><td style="text-align: left;">Ética, Moral, Valores y Relaciones Humanas</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>12</td><td style="text-align: left;">Física</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>13</td><td style="text-align: left;">Química</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>14</td><td style="text-align: left;">Biología</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>15</td><td style="text-align: left;">Matemática</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>16</td><td style="text-align: left;">Educación Física y Salud Integral</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>17</td><td style="text-align: left;">Tecnología de la Información</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>18</td><td style="text-align: left;">Gestión Empresarial y Formulario de Proyecto</td><td>X</td><td>X</td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- HUMANIDADES -->
+            <div class="schedule-box">
+                <h3 style="color: var(--primary-color); margin-bottom: 10px; text-align: left;">BACHILLERATO EN HUMANIDADES</h3>
+                <table class="schedule-table">
+                    <thead>
+                        <tr><th style="width: 50px;">#</th><th style="text-align: left;">ASIGNATURAS</th><th>10°</th><th>11°</th><th>12°</th><th>OBSERVACIONES</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td style="text-align: left;">Español</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>2</td><td style="text-align: left;">Inglés</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>3</td><td style="text-align: left;">Francés</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>4</td><td style="text-align: left;">Geografía Física</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>5</td><td style="text-align: left;">Geografía de Panamá</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>6</td><td style="text-align: left;">Geografía Humana Económica y Política</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>7</td><td style="text-align: left;">Historia Moderna y Post-Moderna</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>8</td><td style="text-align: left;">Historia de Panamá</td><td></td><td>X</td><td></td><td></td></tr>
+                        <tr><td>9</td><td style="text-align: left;">Historia de las Relaciones de Pmá y E.U. de América</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>10</td><td style="text-align: left;">Historia de la Cultura de América Latina</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>11</td><td style="text-align: left;">Ética, Moral Valores y Relaciones Humanas</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>12</td><td style="text-align: left;">Bellas Artes</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>13</td><td style="text-align: left;">Lógica</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>14</td><td style="text-align: left;">Introducción a la Filosofía</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>15</td><td style="text-align: left;">Matemática</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>16</td><td style="text-align: left;">Educación Física</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>17</td><td style="text-align: left;">Ciencias Naturales Integradas</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>18</td><td style="text-align: left;">Fundamento de Ciencias Básicas</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>19</td><td style="text-align: left;">Tecnología de la Información</td><td></td><td></td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- COMERCIO -->
+            <div class="schedule-box">
+                <h3 style="color: var(--primary-color); margin-bottom: 10px; text-align: left;">BACHILLERATO EN COMERCIO</h3>
+                <table class="schedule-table">
+                    <thead>
+                        <tr><th style="width: 50px;">#</th><th style="text-align: left;">ASIGNATURAS</th><th>10°</th><th>11°</th><th>12°</th><th>OBSERVACIONES</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td style="text-align: left;">Español</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>2</td><td style="text-align: left;">Inglés</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>3</td><td style="text-align: left;">Ética, Moral y Relaciones Humanas</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>4</td><td style="text-align: left;">Historia de Panamá</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>5</td><td style="text-align: left;">Historia Moderna y Postmoderna</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>6</td><td style="text-align: left;">Historia de las Relaciones de Pmá y E.U. de América</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>7</td><td style="text-align: left;">Geografía de Panamá</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>8</td><td style="text-align: left;">Cívica III</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>9</td><td style="text-align: left;">Geografía Económica</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>10</td><td style="text-align: left;">Bellas Artes</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>11</td><td style="text-align: left;">Matemática</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>12</td><td style="text-align: left;">Educación Física</td><td></td><td></td><td>X</td><td></td></tr>
+                        <tr><td>13</td><td style="text-align: left;">Tecnología de la Información</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>14</td><td style="text-align: left;">Tecnología Comercial</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>15</td><td style="text-align: left;">Administración</td><td></td><td>X</td><td>X</td><td></td></tr>
+                        <tr><td>16</td><td style="text-align: left;">Gestión Empresarial</td><td>X</td><td></td><td></td><td></td></tr>
+                        <tr><td>17</td><td style="text-align: left;">Contabilidad</td><td></td><td></td><td></td><td></td></tr>
+                        <tr><td>18</td><td style="text-align: left;">Ofimática</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>19</td><td style="text-align: left;">Mercadotecnia y Publicidad</td><td>X</td><td></td><td>X</td><td></td></tr>
+                        <tr><td>20</td><td style="text-align: left;">Formulación y Evaluacion de Proyectos</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>21</td><td style="text-align: left;">Práctica Profesional</td><td>X</td><td>X</td><td></td><td></td></tr>
+                        <tr><td>22</td><td style="text-align: left;">Fundamento Laboral y Comercial</td><td>X</td><td>X</td><td></td><td></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+        </div>
+    </section>
+    
+        <section id="page-horarios" class="page-content">
+        <div class="page-container">
+            <h2 class="section-title"> Ejemplo de horario de clase 
+                segun tu año 7 , 8 , 9  o bachillerato   </h2>
+            <div class="schedule-box">
+                <h3 style="color: var(--primary-color); margin-bottom: 10px;"> Trimestre</h3>
+                <p style="margin-bottom: 20px; font-weight: 600;">Bachiller </p>
+                
+                <table class="schedule-table">
+                    <thead>
+                        <tr class="day-header"><td colspan="2">MARTES</td></tr>
+                        <tr><th>HORA</th><th>MATERIA</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>8:00 - 9:00 AM</td><td>MATEMATICA 12º</td></tr>
+                        <tr><td>9:00 - 10:00 AM</td><td>MATEMATICA 12º</td></tr>
+                        <tr><td>10:00 - 11:00 AM</td><td>TECNOLOGIA DE LA INFORMACION 12º</td></tr>
+                        <tr><td>11:00 - 12:00 MD</td><td>FRANCES 12º</td></tr>
+                        
+                        <tr class="day-header"><td colspan="2">JUEVES</td></tr>
+                        <tr><td>8:00 - 10:00 AM</td><td>(Espacio Libre)</td></tr>
+                        <tr><td>10:00 - 11:00 AM</td><td>GEOGRAFIA DE PANAMA 11º</td></tr>
+                        <tr><td>11:00 - 12:00 MD</td><td>HISTORIA DE LA CULTURA 12º</td></tr>
+                        <tr><td colspan="2" style="text-align:center; font-style: italic;">EDUCACION FISICA 11º (GUIA)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-nosotros" class="page-content">
+        <div class="page-container">
+            <h2 class="section-title">Nosotros</h2>
+            <section class="nosotros">
+  <h2>Nosotros</h2>
+
+  <div class="nosotros-box">
+    <p>
+      En <strong>ITPLE</strong> creemos que la educación es la base de un futuro seguro.
+      No solo formamos estudiantes, <strong>formamos personas con valores,
+      disciplina y visión</strong>.
+    </p>
+
+    <p>
+      Aquí cada alumno es guiado, apoyado y preparado para enfrentar la vida con
+      confianza. Trabajamos con compromiso, responsabilidad y perseverancia,
+      porque sabemos que <strong>el mañana se construye hoy</strong>.
+    </p>
+
+    <p class="nosotros-frase">
+      ITPLE es más que una escuela, es el lugar donde nacen los sueños
+      y se forman los líderes del futuro.
+    </p>
+
+    <p class="nosotros-lema">
+      ITPLE – La mejor escuela para tu futuro  
+      <br>
+      <strong>Bendecidos para bendecir</strong>
+    </p>
+  </div>
+</section>
+        </div>
+    </section>
+
+    <section id="page-admisiones" class="page-content">
+  <div class="page-container">
+    <h2 class="section-title"> "Tu futuro nos inspira" ✨</h2> 
+        <h1>"Tu talento merece el mejor lugar. Inicia hoy el camino hacia tus metas en ITPLE. ¡Tu éxito empieza aquí!" ✨ </h2>
+<h1> "2026" </h2>
+ <form
+  action="https://formsubmit.co/matriculas.itple.2017@gmail.com"
+  method="POST"
+  enctype="multipart/form-data"
+>
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_template" value="table">
+
+  <div id="admisiones-fila" style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+    <div class="admision-form" style="flex: 1; min-width: 300px;">
+      <h3>Admisión Acudiente (PADRE)</h3>
+      <input type="hidden" name="Tipo de Registro" value="Padre y Estudiante">
+
+      <input type="text" name="nombre del padre" placeholder="Nombre del padre o acudiente" required>
+      
+      <input type="number" name="edad del padre" placeholder="Edad" required>
+
+      <input type="text" name="telefonod del padre" placeholder="Teléfono" required>
+
+      <input type="email" name="email del padre" placeholder="Correo electrónico" required>
+
+      <label>Documentos acudiente (Máx. 5)</label>
+      <input type="file"
+             name="adjuntos del padre"
+             accept=".pdf,.jpg,.jpeg,.png"
+             multiple
+             onchange="validarArchivos(this)"
+             required>
+    </div>
+
+    <div class="admision-form" style="flex: 1; min-width: 300px;">
+      <h3>Admisión Estudiante</h3>
+
+      <input type="text" name="nombre del estudiante" placeholder="Nombre del estudiante" required>
+
+      <input type="number" name="edad del estudiante" placeholder="Edad" required>
+
+      <input type="text" name="grado o bachillerato" placeholder="Grado o Bachillerato" required>
+
+      <input type="text" name="telefono del estudiante" placeholder="Teléfono" required>
+
+      <input type="email" name="email del estudiante" placeholder="Correo electrónico" required>
+
+      <label>Documentos estudiante (Máx. 5)</label>
+      <input type="file"
+             name="adjuntos de estudiante"
+             accept=".pdf,.jpg,.jpeg,.png"
+             multiple
+             onchange="validarArchivos(this)"
+             required>
+    </div>
+
+  </div>
+
+  <div style="text-align:center; margin-top:30px;">
+    <button type="submit" class="btn-cta">
+      Enviar Solicitud Completa
+    </button>
+  </div>
+
+</form>
+
+<script>
+function validarArchivos(input) {
+    // 1. Validar cantidad
+    if (input.files.length > 5) {
+        alert("⚠️ Solo puedes subir un máximo de 5 documentos.");
+        input.value = "";
+        return;
+    }
+    
+    // 2. Validar tamaño total (FormSubmit gratis limita a unos 5MB - 10MB total)
+    let totalSize = 0;
+    for (let i = 0; i < input.files.length; i++) {
+        totalSize += input.files[i].size;
+    }
+    
+    if (totalSize > 7 * 1024 * 1024) { // Límite sugerido de 7MB
+        alert("⚠️ Los archivos son muy pesados. El total debe ser menor a 7MB.");
+        input.value = "";
+    }
+}
+</script>
+
+    <footer>
+        <div class="footer-content">
+            <div>
+                 <h4>Contacto</h4>
+                <p>Email: matriculas.itple.2017@gmail.com</p>
+                <p>Teléfono: +507</p>
+            </div>
+            <div>
+                <h4>Síguenos</h4>
+                <div class="social-links">
+                    <a href="#" target="_blank"><i class="fab fa-tiktok"></i></a>
+                    <a href="https://www.instagram.com/itple2017/" target="_blank"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; - HOLA BIENVENIDOS </p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            document.querySelector('.nav-links').classList.toggle('open');
+        }
+
+        function showNiceMessage(titulo, mensaje) {
+            document.getElementById('modal-title').innerText = titulo;
+            document.getElementById('modal-text').innerText = mensaje;
+            document.getElementById('modal-overlay').style.display = 'block';
+            document.getElementById('nice-message-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+            document.getElementById('nice-message-modal').style.display = 'none';
+        }
+
+        function navigate(e, targetId) {
+            if (e) e.preventDefault();
+            document.querySelectorAll('.page-content').forEach(page => page.classList.remove('active'));
+            const targetPage = document.getElementById(targetId);
+            if (targetPage) targetPage.classList.add('active');
+            
+            document.querySelectorAll('nav a').forEach(nav => {
+                nav.classList.remove('active');
+                if(nav.getAttribute('href') === '#' + targetId) nav.classList.add('active');
+            });
+            document.querySelector('.nav-links').classList.remove('open');
+            window.scrollTo(0,0);
+        }
+
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const href = link.getAttribute('href');
+                if (href.startsWith('#') && href !== '#') {
+                    navigate(e, href.substring(1));
+                }
+            });
+        });
+    </script>
+</body>
+</html>
